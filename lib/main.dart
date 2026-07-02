@@ -154,9 +154,45 @@ class Whatsapp {
     defaultValue: '5511999999999',
   );
 
+  /// E-mail comercial exibido no site. Configuravel via
+  /// --dart-define=TURISTAR_CONTACT_EMAIL=contato@agenciaturistar.com.br
+  static const String contactEmail = String.fromEnvironment(
+    'TURISTAR_CONTACT_EMAIL',
+    defaultValue: 'contato@agenciaturistar.com.br',
+  );
+
+  /// Numero formatado para exibicao (ex.: +55 (11) 99999-9999).
+  static String get displayNumber {
+    final digits = number.replaceAll(RegExp(r'\D'), '');
+    if (digits.startsWith('55') && digits.length >= 12) {
+      final ddd = digits.substring(2, 4);
+      final rest = digits.substring(4);
+      if (rest.length == 9) {
+        return '+55 ($ddd) ${rest.substring(0, 5)}-${rest.substring(5)}';
+      }
+      if (rest.length == 8) {
+        return '+55 ($ddd) ${rest.substring(0, 4)}-${rest.substring(4)}';
+      }
+    }
+    return '+$digits';
+  }
+
   static Future<void> open(BuildContext context, String message) async {
-    final messenger = ScaffoldMessenger.maybeOf(context);
     final uri = Uri.parse('https://wa.me/$number?text=${Uri.encodeComponent(message)}');
+    await _launch(context, uri, 'Nao foi possivel abrir o WhatsApp. Tente novamente.');
+  }
+
+  static Future<void> openEmail(BuildContext context, {String subject = 'Contato pelo site'}) async {
+    final uri = Uri(
+      scheme: 'mailto',
+      path: contactEmail,
+      query: 'subject=${Uri.encodeComponent(subject)}',
+    );
+    await _launch(context, uri, 'Nao foi possivel abrir o e-mail. Escreva para $contactEmail.');
+  }
+
+  static Future<void> _launch(BuildContext context, Uri uri, String errorMessage) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
     var launched = false;
     try {
       launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -164,9 +200,7 @@ class Whatsapp {
       launched = false;
     }
     if (!launched) {
-      messenger?.showSnackBar(
-        const SnackBar(content: Text('Nao foi possivel abrir o WhatsApp. Tente novamente.')),
-      );
+      messenger?.showSnackBar(SnackBar(content: Text(errorMessage)));
     }
   }
 
@@ -238,6 +272,21 @@ class Whatsapp {
   }
 }
 
+class WhatsappFab extends StatelessWidget {
+  const WhatsappFab({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return FloatingActionButton.extended(
+      onPressed: () => Whatsapp.open(context, 'Ola, gostaria de falar com a Turistar sobre uma viagem.'),
+      backgroundColor: TuristarColors.green,
+      foregroundColor: Colors.white,
+      icon: const Icon(Icons.chat),
+      label: const Text('WhatsApp', style: TextStyle(fontWeight: FontWeight.w900)),
+    );
+  }
+}
+
 class TuristarLandingPage extends StatefulWidget {
   const TuristarLandingPage({super.key});
 
@@ -251,6 +300,7 @@ class _TuristarLandingPageState extends State<TuristarLandingPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      floatingActionButton: const WhatsappFab(),
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -262,6 +312,7 @@ class _TuristarLandingPageState extends State<TuristarLandingPage> {
             ),
             ServicesSection(onServiceSelected: _openResultsForService),
             const PopularPackagesSection(),
+            const DreamTripSection(),
             const WhyChooseSection(),
             CallToActionSection(onSearch: () => _openResultsForService(selectedService)),
             const FooterSection(),
@@ -2166,6 +2217,132 @@ class PackageOfferCard extends StatelessWidget {
   }
 }
 
+class DreamTripSection extends StatefulWidget {
+  const DreamTripSection({super.key});
+
+  @override
+  State<DreamTripSection> createState() => _DreamTripSectionState();
+}
+
+class _DreamTripSectionState extends State<DreamTripSection> {
+  static const List<String> _budgets = ['Ate R\$ 3.000', 'R\$ 3.000 a R\$ 6.000', 'R\$ 6.000 a R\$ 10.000', 'Acima de R\$ 10.000'];
+  static const List<String> _durations = ['3 a 5 dias', '6 a 9 dias', '10 dias ou mais'];
+  static const List<String> _styles = ['Praia', 'Serra / Frio', 'Cidade', 'Aventura', 'Internacional'];
+
+  int budget = 0;
+  int duration = 0;
+  int style = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final mobile = Responsive.isMobile(context);
+    return Container(
+      color: Colors.white,
+      padding: EdgeInsets.symmetric(vertical: mobile ? 28 : 38),
+      child: LayoutShell(
+        child: Column(
+          children: [
+            const SectionHeading(
+              title: 'Monte sua Viagem dos Sonhos',
+              subtitle: 'Diga seu orcamento e o estilo de viagem que montamos o roteiro ideal para voce',
+            ),
+            const SizedBox(height: 24),
+            Container(
+              padding: EdgeInsets.all(mobile ? 18 : 26),
+              decoration: BoxDecoration(
+                color: TuristarColors.page,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: TuristarColors.line),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _DreamGroup(title: 'Qual seu orcamento?', options: _budgets, selected: budget, onChanged: (value) => setState(() => budget = value)),
+                  const SizedBox(height: 18),
+                  _DreamGroup(title: 'Quantos dias?', options: _durations, selected: duration, onChanged: (value) => setState(() => duration = value)),
+                  const SizedBox(height: 18),
+                  _DreamGroup(title: 'Qual estilo de viagem?', options: _styles, selected: style, onChanged: (value) => setState(() => style = value)),
+                  const SizedBox(height: 22),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: ElevatedButton.icon(
+                      onPressed: _submit,
+                      icon: const Icon(Icons.chat, size: 18),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: TuristarColors.orange,
+                        foregroundColor: TuristarColors.navyDark,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      ),
+                      label: const Text('Quero minha viagem no WhatsApp', style: TextStyle(fontWeight: FontWeight.w900)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _submit() {
+    final message = [
+      'Ola, quero montar minha viagem dos sonhos!',
+      'Orcamento: ${_budgets[budget]}',
+      'Duracao: ${_durations[duration]}',
+      'Estilo: ${_styles[style]}',
+    ].join('\n');
+    Whatsapp.open(context, message);
+  }
+}
+
+class _DreamGroup extends StatelessWidget {
+  const _DreamGroup({
+    required this.title,
+    required this.options,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final String title;
+  final List<String> options;
+  final int selected;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: const TextStyle(color: TuristarColors.navy, fontSize: 14, fontWeight: FontWeight.w900)),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            for (var i = 0; i < options.length; i++)
+              ChoiceChip(
+                selected: selected == i,
+                label: Text(options[i]),
+                labelStyle: TextStyle(
+                  color: selected == i ? Colors.white : TuristarColors.navy,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 12,
+                ),
+                selectedColor: TuristarColors.navy,
+                backgroundColor: Colors.white,
+                side: BorderSide(color: selected == i ? TuristarColors.navy : TuristarColors.line),
+                onSelected: (_) => onChanged(i),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
 class ResponsiveCardGrid extends StatelessWidget {
   const ResponsiveCardGrid({
     super.key,
@@ -2627,15 +2804,23 @@ class FooterContact extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 180,
+      width: 210,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: const [
-          Text('Contato', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
-          SizedBox(height: 14),
-          ContactLine(icon: Icons.phone, label: '(11) 4002-8922'),
-          ContactLine(icon: Icons.mail, label: 'contato@turistar.com.br'),
-          ContactLine(icon: Icons.access_time, label: 'Atendimento 24/7'),
+        children: [
+          const Text('Contato', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 14),
+          ContactLine(
+            icon: Icons.chat,
+            label: Whatsapp.displayNumber,
+            onTap: () => Whatsapp.open(context, 'Ola, gostaria de mais informacoes sobre viagens.'),
+          ),
+          ContactLine(
+            icon: Icons.mail,
+            label: Whatsapp.contactEmail,
+            onTap: () => Whatsapp.openEmail(context),
+          ),
+          const ContactLine(icon: Icons.access_time, label: 'Atendimento 24/7'),
         ],
       ),
     );
@@ -2643,21 +2828,26 @@ class FooterContact extends StatelessWidget {
 }
 
 class ContactLine extends StatelessWidget {
-  const ContactLine({super.key, required this.icon, required this.label});
+  const ContactLine({super.key, required this.icon, required this.label, this.onTap});
 
   final IconData icon;
   final String label;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: Row(
-        children: [
-          Icon(icon, color: TuristarColors.orange, size: 16),
-          const SizedBox(width: 10),
-          Flexible(child: Text(label, style: const TextStyle(color: Colors.white70, fontSize: 12))),
-        ],
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(6),
+        child: Row(
+          children: [
+            Icon(icon, color: TuristarColors.orange, size: 16),
+            const SizedBox(width: 10),
+            Flexible(child: Text(label, style: const TextStyle(color: Colors.white70, fontSize: 12))),
+          ],
+        ),
       ),
     );
   }
