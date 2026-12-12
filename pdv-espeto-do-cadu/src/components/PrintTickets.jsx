@@ -80,8 +80,6 @@ function buildComandaText(order, paperWidth) {
     center('Total geral da compra, incluindo chopp', width),
     center('Comanda interna - nao e documento fiscal', width),
     '',
-    center('CORTE', width),
-    '',
   );
   return lines.join('\n');
 }
@@ -90,14 +88,14 @@ function isTotalLine(line) {
   return /^\s*TOTAL\b/.test(line);
 }
 
-function BoldReceipt({ text, testId }) {
+function PrintReceipt({ text, testId }) {
   const lines = text.replace(/\n$/, '').split('\n');
   return (
-    <article className="ticket-bold" data-testid={testId}>
+    <article className="ticket-print" data-testid={testId}>
       {lines.map((line, index) => (
         <div
           key={`${index}-${line.slice(0, 12)}`}
-          className={`ticket-bold-line${isTotalLine(line) ? ' ticket-bold-total' : ''}`}
+          className={`ticket-print-line${isTotalLine(line) ? ' ticket-print-strong' : ''}`}
         >
           {line.length ? line : '\u00a0'}
         </div>
@@ -116,23 +114,24 @@ export function PrintTickets({ order, close, paperWidth, testLabel }) {
         @media print {
           @page { size: ${width}mm auto; margin: 2mm; }
           #print-root { width: ${width}mm; }
-          .ticket-bold, .ticket-bold-line {
+          .ticket-print, .ticket-print-line {
             color: #000 !important;
-            font-weight: 700 !important;
+            font-weight: 400 !important;
             font-size: 12px !important;
             -webkit-text-stroke: 0 !important;
             text-shadow: none !important;
+            -webkit-font-smoothing: none !important;
             print-color-adjust: exact !important;
             -webkit-print-color-adjust: exact !important;
           }
-          .ticket-bold-total {
-            font-weight: 800 !important;
+          .ticket-print-strong {
+            font-weight: 700 !important;
           }
         }
       `}</style>
 
       {testLabel ? (
-        <BoldReceipt
+        <PrintReceipt
           testId="ticket-test"
           text={[
             center('ESPETO DO CADU - EVENTO DO CADU', paperChars(width)),
@@ -146,23 +145,21 @@ export function PrintTickets({ order, close, paperWidth, testLabel }) {
             '',
             center('Comanda interna - nao e documento fiscal', paperChars(width)),
             '',
-            center('CORTE', paperChars(width)),
           ].join('\n')}
         />
       ) : null}
 
       {order?.items?.length ? (
-        <BoldReceipt text={buildComandaText(order, width)} testId="ticket-comanda" />
+        <PrintReceipt text={buildComandaText(order, width)} testId="ticket-comanda" />
       ) : null}
 
       {close ? (
-        <article className="ticket-bold" data-testid="ticket-fechamento">
-          <div className="ticket-bold-line">{center('ESPETO DO CADU - EVENTO DO CADU', paperChars(width))}</div>
-          <div className="ticket-bold-line">{center(close.type === 'estoque' ? 'FECHAMENTO DE ESTOQUE' : 'FECHAMENTO DE CAIXA', paperChars(width))}</div>
-          <div className="ticket-bold-line">{'\u00a0'}</div>
-          <div className="ticket-bold-line ticket-bold-total">{pair('TOTAL', formatBRL(close.total), paperChars(width))}</div>
-          <div className="ticket-bold-line">{'\u00a0'}</div>
-          <div className="ticket-bold-line">{center('CORTE', paperChars(width))}</div>
+        <article className="ticket-print" data-testid="ticket-fechamento">
+          <div className="ticket-print-line">{center('ESPETO DO CADU - EVENTO DO CADU', paperChars(width))}</div>
+          <div className="ticket-print-line">{center(close.type === 'estoque' ? 'FECHAMENTO DE ESTOQUE' : 'FECHAMENTO DE CAIXA', paperChars(width))}</div>
+          <div className="ticket-print-line">{'\u00a0'}</div>
+          <div className="ticket-print-line ticket-print-strong">{pair('TOTAL', formatBRL(close.total), paperChars(width))}</div>
+          <div className="ticket-print-line">{'\u00a0'}</div>
         </article>
       ) : null}
     </div>
