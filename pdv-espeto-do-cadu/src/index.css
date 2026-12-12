@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+@theme {
+  --color-field: #f3f6f4;
+  --color-ink: #14211b;
+  --color-muted: #5d6b64;
+  --color-palmeiras: #006437;
+  --color-palmeiras-dark: #004d2a;
+  --color-vibrant: #10b981;
+  --color-gold: #d4a017;
+  --color-gold-soft: #f8e7b0;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-field);
+  color: var(--color-ink);
+  font-family: Arial, "Segoe UI", sans-serif;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+@keyframes pdv-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+
+.pdv-shake {
+  animation: pdv-shake 160ms ease-in-out 2;
+}
+
+.print-root {
+  display: none;
+}
+
+.ticket-print,
+.ticket-print-line {
+  color: #000;
+  font-family: "Courier New", Courier, monospace;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 1.7;
+  white-space: pre;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+
+.ticket-print {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 3mm 3.5mm 5mm;
+  background: #fff;
+}
+
+.ticket-print-line {
+  margin: 0;
+}
+
+.ticket-print-strong {
+  font-weight: 700;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  html,
+  body,
+  #root {
+    height: auto !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+
+  .print-root {
+    display: block !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  .ticket-print,
+  .ticket-print-line {
+    color: #000 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    font-weight: 400 !important;
+    font-size: 12px !important;
+    -webkit-text-stroke: 0 !important;
+    text-shadow: none !important;
+    -webkit-font-smoothing: none !important;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+
+  .ticket-print-strong {
+    font-weight: 700 !important;
+  }
+}
