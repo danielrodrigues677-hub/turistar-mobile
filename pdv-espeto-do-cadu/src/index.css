@@ -170,10 +170,9 @@ button:disabled {
 .ticket-bold-line {
   color: #000;
   font-family: "Courier New", Courier, monospace;
-  font-weight: 900;
+  font-weight: 700;
+  font-size: 12px;
   line-height: 1.7;
-  -webkit-text-stroke: 0.55px #000;
-  text-shadow: 0.3px 0 0 #000, -0.3px 0 0 #000;
   white-space: pre;
 }
 
@@ -182,11 +181,14 @@ button:disabled {
   width: 100%;
   padding: 3mm 3.5mm 5mm;
   background: #fff;
-  font-size: 12px;
 }
 
 .ticket-bold-line {
   margin: 0;
+}
+
+.ticket-bold-total {
+  font-weight: 800;
 }
 
 .chopp-banner {
@@ -248,11 +250,16 @@ button:disabled {
     color: #000 !important;
     background: transparent !important;
     box-shadow: none !important;
-    font-weight: 900 !important;
-    -webkit-text-stroke: 0.55px #000 !important;
-    text-shadow: 0.3px 0 0 #000, -0.3px 0 0 #000 !important;
+    font-weight: 700 !important;
+    font-size: 12px !important;
+    -webkit-text-stroke: 0 !important;
+    text-shadow: none !important;
     print-color-adjust: exact !important;
     -webkit-print-color-adjust: exact !important;
+  }
+
+  .ticket-bold-total {
+    font-weight: 800 !important;
   }
 
   .chopp-banner {
