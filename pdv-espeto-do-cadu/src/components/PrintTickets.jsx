@@ -116,16 +116,14 @@ export function PrintTickets({ order, close, paperWidth, testLabel }) {
           #print-root { width: ${width}mm; }
           .ticket-print, .ticket-print-line {
             color: #000 !important;
-            font-weight: 400 !important;
+            font-weight: 700 !important;
             font-size: 12px !important;
-            -webkit-text-stroke: 0 !important;
-            text-shadow: none !important;
             -webkit-font-smoothing: none !important;
             print-color-adjust: exact !important;
             -webkit-print-color-adjust: exact !important;
           }
           .ticket-print-strong {
-            font-weight: 700 !important;
+            font-weight: 800 !important;
           }
         }
       `}</style>

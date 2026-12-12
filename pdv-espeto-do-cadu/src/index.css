@@ -61,12 +61,10 @@ button:disabled {
 .ticket-print-line {
   color: #000;
   font-family: "Courier New", Courier, monospace;
-  font-weight: 400;
+  font-weight: 700;
   font-size: 12px;
   line-height: 1.7;
   white-space: pre;
-  -webkit-text-stroke: 0;
-  text-shadow: none;
 }
 
 .ticket-print {
@@ -81,7 +79,7 @@ button:disabled {
 }
 
 .ticket-print-strong {
-  font-weight: 700;
+  font-weight: 800;
 }
 
 @media print {
@@ -110,16 +108,14 @@ button:disabled {
     color: #000 !important;
     background: transparent !important;
     box-shadow: none !important;
-    font-weight: 400 !important;
+    font-weight: 700 !important;
     font-size: 12px !important;
-    -webkit-text-stroke: 0 !important;
-    text-shadow: none !important;
     -webkit-font-smoothing: none !important;
     print-color-adjust: exact !important;
     -webkit-print-color-adjust: exact !important;
   }
 
   .ticket-print-strong {
-    font-weight: 700 !important;
+    font-weight: 800 !important;
   }
 }
